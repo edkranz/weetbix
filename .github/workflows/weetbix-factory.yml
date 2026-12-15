@@ -1,0 +1,280 @@
+# Weetbix's software factory: an issue opened by edkranz is built by Claude, checked, reviewed by a second Claude, merged
+# and released, with nobody in between. The steps are in .software-factory/factory.sh, Claude's instructions beside it.
+# How it behaves and how to stop it: .github/README.md.
+#
+# What keeps it safe in a public repository:
+# - Only issues and replies by edkranz start it or reach Claude; everyone else's are ignored.
+# - Issue text never goes in a command, only the issue's number.
+# - Claude holds no GitHub token and no signing secret. It hands over a patch; a job without Claude checks and pushes it.
+# - The change is run without secrets before it is merged, and the workflows and signing can't be changed by it.
+name: Weetbix factory
+
+on:
+  issues:
+    types: [opened, reopened]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number
+        required: true
+
+permissions:
+  contents: read
+
+# one issue at a time, start to finish, so each is built on the one before; the others wait their turn
+concurrency:
+  group: weetbix-factory
+  queue: max
+
+env:
+  GH_REPO: ${{ github.repository }}
+  ISSUE: ${{ inputs.issue || github.event.issue.number }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  CLAUDE_VERSION: 2.1.346
+
+jobs:
+  gate:
+    name: Should it start?
+    # the script checks the issue's author again, from GitHub itself
+    if: >-
+      github.repository == 'edkranz/weetbix' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.issue.user.login == 'edkranz' && github.event.sender.login == 'edkranz' && !github.event.issue.pull_request))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+      mode: ${{ steps.gate.outputs.mode }}
+      pr: ${{ steps.gate.outputs.pr }}
+      sha: ${{ steps.gate.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .software-factory
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FACTORY_ENABLED: ${{ vars.FACTORY_ENABLED }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          ACTOR: ${{ github.actor }}
+        run: bash .software-factory/factory.sh gate
+
+  build:
+    name: Claude makes the change
+    needs: gate
+    if: needs.gate.outputs.go == 'true' && needs.gate.outputs.mode != 'resume'
+    # a Mac, so Claude can build the app and run its checks. Xcode 26: the helpers use macOS 26's speech APIs
+    runs-on: macos-26
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      base: ${{ steps.source.outputs.base }}
+    env:
+      PR: ${{ needs.gate.outputs.pr }}
+      MODE: ${{ needs.gate.outputs.mode }}
+      WEETBIX_TRY_DIR: /Users/runner/weetbix-try
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Source
+        id: source
+        env:
+          SHA: ${{ needs.gate.outputs.sha }}
+        run: |
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          mkdir -p "$WEETBIX_TRY_DIR"
+          if [ "$MODE" = repair ]; then
+            # the change so far, on top of today's main; conflicts are left in the files for Claude to resolve
+            git fetch -q origin "$SHA"
+            git diff --binary "$(git merge-base HEAD "$SHA")" "$SHA" > "$RUNNER_TEMP/earlier.patch"
+            git apply --3way "$RUNNER_TEMP/earlier.patch" || git status --short
+          fi
+      - name: Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Read the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .software-factory/factory.sh context "$RUNNER_TEMP/context"
+      - name: Claude
+        run: |
+          mkdir -p "$RUNNER_TEMP/build"
+          npm install -g "@anthropic-ai/claude-code@$CLAUDE_VERSION"
+          bash .software-factory/factory.sh claude build "$RUNNER_TEMP/context" "$RUNNER_TEMP/build/result.json"
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      - name: The change
+        run: |
+          git add -A
+          git diff --cached --binary HEAD > "$RUNNER_TEMP/build/change.patch"
+          git diff --cached --stat HEAD
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: build
+          path: ${{ runner.temp }}/build
+          retention-days: 7
+
+  submit:
+    name: Pull request
+    needs: [gate, build]
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: write
+    outputs:
+      status: ${{ steps.submit.outputs.status }}
+      empty: ${{ steps.submit.outputs.empty }}
+      owner: ${{ steps.submit.outputs.owner }}
+      pr: ${{ steps.submit.outputs.pr }}
+      sha: ${{ steps.submit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.build.outputs.base || 'main' }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: needs.gate.outputs.mode != 'resume'
+        continue-on-error: true
+        with:
+          name: build
+          path: ${{ runner.temp }}/build
+      - id: submit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ needs.gate.outputs.mode }}
+          PR: ${{ needs.gate.outputs.pr }}
+          SHA: ${{ needs.gate.outputs.sha }}
+        run: |
+          if [ "$MODE" = resume ]; then git fetch -q origin "$SHA"; fi
+          bash .software-factory/factory.sh submit "$RUNNER_TEMP/build"
+
+  check:
+    name: Build it and run the specs
+    needs: submit
+    if: ${{ !cancelled() && needs.submit.result == 'success' && needs.submit.outputs.sha != '' }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      WEETBIX_TRY_DIR: /Users/runner/weetbix-try
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.submit.outputs.sha }}
+          persist-credentials: false
+      - name: Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Check
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/check"
+          sh weetbix/try.sh 2>&1 | tee "$RUNNER_TEMP/check/check.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: check
+          path: ${{ runner.temp }}/check
+          retention-days: 7
+
+  review:
+    name: A second Claude reviews it
+    needs: [submit, check]
+    # spelled out, or a resumed issue's skipped build would skip this too
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.submit.outputs.owner == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    env:
+      PR: ${{ needs.submit.outputs.pr }}
+      SHA: ${{ needs.submit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.submit.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Read the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .software-factory/factory.sh context "$RUNNER_TEMP/context"
+      - name: Claude
+        run: |
+          mkdir -p "$RUNNER_TEMP/review"
+          npm install -g "@anthropic-ai/claude-code@$CLAUDE_VERSION"
+          bash .software-factory/factory.sh claude review "$RUNNER_TEMP/context" "$RUNNER_TEMP/review/result.json"
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: review
+          path: ${{ runner.temp }}/review
+          if-no-files-found: ignore
+          retention-days: 7
+
+  finish:
+    name: Merge and release
+    needs: [gate, build, submit, check, review]
+    if: ${{ always() && needs.gate.outputs.go == 'true' }}
+    runs-on: ubuntu-latest
+    # it waits for the release, which takes about 25 minutes
+    timeout-minutes: 150
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .software-factory
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/results
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ needs.gate.outputs.mode }}
+          SUBMIT: ${{ needs.submit.result }}
+          STATUS: ${{ needs.submit.outputs.status }}
+          EMPTY: ${{ needs.submit.outputs.empty }}
+          OWNER_ONLY: ${{ needs.submit.outputs.owner }}
+          PR: ${{ needs.submit.outputs.pr }}
+          SHA: ${{ needs.submit.outputs.sha }}
+          CHECK: ${{ needs.check.result }}
+        run: bash .software-factory/factory.sh finish "$RUNNER_TEMP/results/build" "$RUNNER_TEMP/results/check" "$RUNNER_TEMP/results/review"

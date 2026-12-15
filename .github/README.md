@@ -21,10 +21,38 @@ No upstream file is changed. The fork only adds:
 | `weetbix/*.spec.ts` | Check both in each build |
 | `weetbix/developer-id.pem` | The public half of the signing certificate, the one in every signed app |
 | `weetbix/version.mjs` | Yogurt 0.3.119 becomes Weetbix 0.3.11900, then 0.3.11901… |
-| `weetbix/build.sh` | Copies, renames, builds and signs the app |
+| `weetbix/copy.sh` | Makes the renamed copy |
+| `weetbix/try.sh` | Builds that copy unsigned and runs the checks in it |
+| `weetbix/build.sh` | Builds and signs the app |
 | `.github/workflows/weetbix-release.yml` | Builds and publishes each push to `main` |
+| `.github/workflows/weetbix-factory*.yml`, `.software-factory/` | Turns issues into releases (below) |
 
-Keep it that way: put changes in `rebrand.mjs`, not in upstream's files. If upstream moves something the rename relies on, the build stops and says which rule to update.
+Keep it that way: put changes in `rebrand.mjs` or a module beside it, not in upstream's files. If upstream moves something the rename relies on, the build stops and says which rule to update.
+
+## Issues become releases
+
+Open an issue as edkranz, saying what is wrong or what you want, with screenshots if they help. From there it runs by itself:
+
+1. Claude makes the change on a GitHub Mac, adds a check for it, and builds and tests the app.
+2. The change becomes a pull request, and is built and tested again from scratch.
+3. A second Claude, which can only read, reviews it. Problems go back to step 1, up to three times.
+4. It is merged and released, and the issue closes with the version and how to see the change.
+
+Issues and replies from anyone else are ignored. Issues are done one at a time, and at most six start in a day (UTC).
+
+| To | Do this |
+| --- | --- |
+| Answer it when it is stuck (`factory:needs-you`) | Reply on the issue |
+| Say a shipped change isn't right | Comment what is wrong, then reopen the issue |
+| Keep an issue to yourself | Open it, then add the `factory:skip` label and cancel its run |
+| Stop everything | `gh variable set FACTORY_ENABLED -R edkranz/weetbix --body false` (`true` starts it again) |
+| Undo a change | Revert its pull request on GitHub, which releases a version without it |
+
+After a Claude usage limit it tries again every hour. If a release fails it opens a `factory:incident` issue, and starts nothing new until you close that. It never changes upstream's files, the workflows, or the scripts that sign and publish: a change to those scripts waits for you to merge it.
+
+The steps are in `.software-factory/factory.sh`, and what Claude is told is in `build.md` and `review.md` beside it.
+
+To set it up once: turn on Issues, allow Actions to create pull requests (Settings → Actions → General), set the `FACTORY_ENABLED` variable to `true`, and add a `CLAUDE_CODE_OAUTH_TOKEN` secret made with `claude setup-token`. That token lasts a year.
 
 ## Get upstream's changes
 
@@ -41,6 +69,8 @@ That push starts a release.
 ```sh
 sh weetbix/build.sh
 ```
+
+To only check a change, without signing: `sh weetbix/try.sh`.
 
 Needs Node 24, pnpm, CMake, Xcode 26 and the Developer ID certificate in the keychain.
 

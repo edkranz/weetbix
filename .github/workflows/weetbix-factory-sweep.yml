@@ -1,0 +1,35 @@
+# Starts the next issue the factory left waiting: after a Claude usage limit, the daily limit or a failed release.
+name: Weetbix factory sweep
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weetbix-factory-sweep
+
+jobs:
+  sweep:
+    if: github.repository == 'edkranz/weetbix' && vars.FACTORY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .software-factory
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FACTORY_ENABLED: ${{ vars.FACTORY_ENABLED }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .software-factory/factory.sh sweep

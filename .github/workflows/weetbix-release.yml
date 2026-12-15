@@ -6,7 +6,7 @@ name: Weetbix release
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '**/*.md', 'LICENSE', 'ios/**', 'share/**', 'integrations/**']
+    paths-ignore: ['docs/**', '**/*.md', 'LICENSE', 'ios/**', 'share/**', 'integrations/**', '.software-factory/**', '.github/workflows/weetbix-factory*.yml']
   workflow_dispatch:
 
 permissions:
