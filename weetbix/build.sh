@@ -25,6 +25,8 @@ git ls-files -z --cached --others --exclude-standard --deduplicate -- . ':!ios' 
 cd "$BUILD"
 pnpm install --frozen-lockfile
 node "$REPO/weetbix/rebrand.mjs" "$BUILD" "$VERSION"
+# the rules can match and still not fit what upstream changed around them
+(cd app && npx tsc -p .)
 # Xcode 26.2's Swift gives up on one expression in yogurt-mac that 26.4 (upstream's, and CI's) compiles: let it use more
 if xcrun swiftc --version 2>&1 | grep -q 'Swift version 6\.2'; then
   sed -i '' 's/xcrun swiftc -O /xcrun swiftc -O -Xfrontend -solver-expression-time-threshold=6000 -Xfrontend -solver-memory-threshold -Xfrontend 4000000000 /' app/scripts/native.sh
@@ -42,6 +44,6 @@ grep -q "owner: edkranz" "$APP/Contents/Resources/app-update.yml" && grep -q "re
   || { echo "the app would not update from the fork" >&2; exit 1; }
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "$VERSION" ] || { echo "the app isn't $VERSION" >&2; exit 1; }
 # what Weetbix does differently, tried in the built code with stand-ins for the mic and the call (no window shows)
-cp "$REPO/weetbix/autoRecord.spec.ts" app/e2e/
-(cd app && npx playwright test autoRecord)
+cp "$REPO"/weetbix/*.spec.ts app/e2e/
+(cd app && npx playwright test --workers=1 autoRecord localAi)
 echo "Weetbix $VERSION: $BUILD/$APP"

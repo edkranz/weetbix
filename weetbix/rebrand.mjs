@@ -2,8 +2,9 @@
 // Run by build.sh, never on the checkout itself: the repository keeps upstream's files untouched, so syncing the fork
 // doesn't conflict. Every exact rule must match; if upstream moves one of them the build stops here, rather than
 // shipping an app that is half renamed or that updates itself back to Yogurt.
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import * as localAi from './localAi.mjs'
 
 const [copy, version] = process.argv.slice(2)
 if (!copy || !/^\d+\.\d+\.\d+$/.test(version ?? '')) { console.error('usage: node weetbix/rebrand.mjs <copy> <version>'); process.exit(1) }
@@ -52,6 +53,9 @@ EXACT.push(['app/src/main/index.ts', OFFER, `offer: (p) => {
         console.info(\`CALL auto-record app=\${p.app}\`)
       } catch (e) { console.error('auto-record failed', e); prompts.offer(p) }
     }`])
+
+EXACT.push(...localAi.rules)
+for (const [from, to] of localAi.files) copyFileSync(new URL(from, import.meta.url), join(root, to))
 
 /** files and folders the name changes in: what goes into the Mac app, and the scripts that build and check it */
 const NAMED = [

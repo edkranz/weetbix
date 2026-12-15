@@ -7,6 +7,7 @@ Download: [Weetbix for Mac](https://github.com/edkranz/weetbix/releases/latest/d
 ## What's different from Yogurt
 
 - **Teams calls record by themselves.** There is no "Take notes?" card: recording starts when Teams uses the microphone and stops when the call ends. Other apps still ask. The list is `autoRecord` in `weetbix/config.json` (`"Teams"`, `"Zoom"`, `"Slack"`…, the names in `app/src/main/detect.ts`). Teams in a browser counts as the browser, so it still asks. Turning meeting reminders Off in Settings turns this off too.
+- **It can only record and transcribe.** Settings → Storage → Models → "Summaries and Ask on this computer". Off, the notes model (4.8 GB) and the search model (0.3 GB) aren't downloaded or used, and you can remove them in the list below it. Ask is hidden, and an AI app connected in Settings → Connections → AI apps writes summaries and titles instead (`set_summary`, `rename_meeting`). Changing it restarts the app.
 
 ## How the fork stays easy to sync
 
@@ -16,7 +17,9 @@ No upstream file is changed. The fork only adds:
 | --- | --- |
 | `weetbix/config.json` | The name, app id, repository, Apple team and the apps that record by themselves |
 | `weetbix/rebrand.mjs` | Renames a throwaway copy of the source at build time, and makes Teams calls record by themselves |
-| `weetbix/autoRecord.spec.ts` | Checks that in each build |
+| `weetbix/localAi.mjs`, `weetbix/src/` | The switch that leaves out summaries and Ask |
+| `weetbix/*.spec.ts` | Check both in each build |
+| `weetbix/developer-id.pem` | The public half of the signing certificate, the one in every signed app |
 | `weetbix/version.mjs` | Yogurt 0.3.119 becomes Weetbix 0.3.11900, then 0.3.11901… |
 | `weetbix/build.sh` | Copies, renames, builds and signs the app |
 | `.github/workflows/weetbix-release.yml` | Builds and publishes each push to `main` |

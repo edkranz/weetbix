@@ -86,10 +86,12 @@ jobs:
           echo "$MAC_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
           security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "$MAC_CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
           rm "$RUNNER_TEMP/cert.p12"
+          # Keychain Access can export the private key without its certificate, so the public half comes from the repository
+          security import weetbix/developer-id.pem -k "$keychain" -T /usr/bin/codesign -T /usr/bin/security || true
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
           team=$(node -p 'require("./weetbix/config.json").teamId')
           security find-identity -v -p codesigning "$keychain" | grep -q "Developer ID Application.*$team" \
-            || { echo "::error::MAC_CERT_P12_BASE64 has no Developer ID Application certificate for $team"; exit 1; }
+            || { echo "::error::MAC_CERT_P12_BASE64 has no valid Developer ID Application certificate for $team (no private key for weetbix/developer-id.pem, or it has expired)"; exit 1; }
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/notary.p8"
           xcrun notarytool store-credentials weetbix-notary --key "$RUNNER_TEMP/notary.p8" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID"
           rm "$RUNNER_TEMP/notary.p8"
