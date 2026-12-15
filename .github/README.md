@@ -18,7 +18,7 @@ No upstream file is changed. The fork only adds:
 | `weetbix/config.json` | The name, app id, repository, Apple team and the apps that record by themselves |
 | `weetbix/rebrand.mjs` | Renames a throwaway copy of the source at build time, and makes Teams calls record by themselves |
 | `weetbix/localAi.mjs`, `weetbix/src/` | The switch that leaves out summaries and Ask |
-| `weetbix/*.spec.ts` | Check both in each build |
+| `weetbix/*.spec.ts`, `weetbix/e2e.ts` | Check both in each build |
 | `weetbix/developer-id.pem` | The public half of the signing certificate, the one in every signed app |
 | `weetbix/version.mjs` | Yogurt 0.3.119 becomes Weetbix 0.3.11900, then 0.3.11901… |
 | `weetbix/copy.sh` | Makes the renamed copy |

@@ -3,6 +3,7 @@ import { _electron as electron, expect, test, type ElectronApplication } from '@
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { quit } from './e2e'
 
 const teams = { bundleId: 'com.microsoft.teams2', name: 'Microsoft Teams' }
 const zoom = { bundleId: 'us.zoom.xos', name: 'zoom.us' }
@@ -39,7 +40,7 @@ test('a Teams call records with no question and without opening the note, and st
     expect(cards(app)).toBe(0)
     expect(await route(app)).toBe(before)
     await hangUp(app)
-  } finally { await app.close() }
+  } finally { await quit(app) }
 })
 
 test('joining the same calendar meeting again records again', async () => {
@@ -53,7 +54,7 @@ test('joining the same calendar meeting again records again', async () => {
     await fake(app, 'advance', 130_000)
     await signals(app, [teams], [{ ...event, start: event.start }])
     await expect.poll(() => recording(app)).toBe(true)
-  } finally { await app.close() }
+  } finally { await quit(app) }
 })
 
 test('Zoom still asks, and nothing records with meeting reminders off', async () => {
@@ -62,11 +63,11 @@ test('Zoom still asks, and nothing records with meeting reminders off', async ()
     await signals(app, [zoom])
     await expect.poll(() => cards(app)).toBe(1)
     expect(await recording(app)).toBe(false)
-  } finally { await app.close() }
+  } finally { await quit(app) }
   const off = await launch({ meetingReminders: 'off' })
   try {
     await signals(off, [teams])
     await fake(off, 'advance', 3_000)
     expect(await recording(off)).toBe(false)
-  } finally { await off.close() }
+  } finally { await quit(off) }
 })

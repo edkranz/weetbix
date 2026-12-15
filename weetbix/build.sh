@@ -24,6 +24,6 @@ grep -q "owner: edkranz" "$APP/Contents/Resources/app-update.yml" && grep -q "re
   || { echo "the app would not update from the fork" >&2; exit 1; }
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "$VERSION" ] || { echo "the app isn't $VERSION" >&2; exit 1; }
 # what Weetbix does differently, tried in the built code with stand-ins for the mic and the call (no window shows)
-cp "$REPO"/weetbix/*.spec.ts app/e2e/
+cp "$REPO"/weetbix/*.spec.ts "$REPO"/weetbix/e2e.ts app/e2e/
 (cd app && npx playwright test --workers=1 autoRecord localAi)
 echo "Weetbix $VERSION: $BUILD/$APP"

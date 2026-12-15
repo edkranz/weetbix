@@ -38,7 +38,7 @@ and say so in the summary: it goes to the owner instead of being merged.
    itself, fix it here with a rule.
 3. Write or extend a spec in `weetbix/*.spec.ts` that fails without your change. `autoRecord.spec.ts` and `localAi.spec.ts`
    show how: the app runs with stand-ins for the mic, calls and models (`YOGURT_FAKE=1`, `__fake__`). More examples are in
-   `app/e2e/`. Never delete or weaken a spec to get it to pass.
+   `app/e2e/`. End each one with `quit` from `weetbix/e2e.ts`, not `app.close()`, which can hang on GitHub's Macs. Never delete or weaken a spec to get it to pass.
 4. Run `sh weetbix/try.sh <spec>` while you work, and `sh weetbix/try.sh` at the end. It makes the copy, typechecks, builds
    and runs the specs. The copy stays in the try folder to read; editing it changes nothing.
 5. If the change is one the owner will notice, update "What's different from Yogurt" in `.github/README.md`.

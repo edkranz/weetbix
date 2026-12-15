@@ -1,10 +1,11 @@
 // Summaries and Ask off (localAi.mjs): records and transcribes only. Run on the renamed copy by build.sh.
-import { _electron as electron, expect, test, type ElectronApplication } from '@playwright/test'
+import { _electron as electron, expect, test } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { openFromCorner } from './cornerNavigation'
+import { quit } from './e2e'
 
 const profile = (settings: object = {}) => {
   const dir = mkdtempSync(join(tmpdir(), 'weetbix-e2e-'))
@@ -19,7 +20,6 @@ async function launch(userData: string) {
 }
 const models = (userData: string, kind: string) => existsSync(join(userData, 'models', kind)) ? readdirSync(join(userData, 'models', kind)).filter((f) => /\.(gguf|bin)$/.test(f)) : []
 const saved = (userData: string) => JSON.parse(readFileSync(join(userData, 'settings.json'), 'utf8'))
-const quit = (app: ElectronApplication) => app.close()
 
 /** an AI app: one request to the helper Claude starts */
 function claude(userData: string) {
