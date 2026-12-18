@@ -1160,5 +1160,12 @@
   "Join {title}": "{title}に参加",
   "Join and record {title}": "{title}に参加して録音",
   "Show what you're saying": "話している内容を表示",
-  "Your words appear in a small bar while you dictate.": "音声入力中、話した言葉が小さなバーに表示されます。"
+  "Your words appear in a small bar while you dictate.": "音声入力中、話した言葉が小さなバーに表示されます。",
+  "Delete audio after": "音声を削除するまでの期間",
+  "Transcripts, notes and summaries stay.": "文字起こし、メモ、要約は残ります。",
+  "Never": "削除しない",
+  "1 week": "1週間",
+  "30 days": "30日",
+  "90 days": "90日",
+  "1 year": "1年"
 }

@@ -1241,5 +1241,12 @@
   "Join {title}": "Liity kokoukseen {title}",
   "Join and record {title}": "Liity kokoukseen {title} ja tallenna",
   "Show what you're saying": "Näytä, mitä sanot",
-  "Your words appear in a small bar while you dictate.": "Sanasi näkyvät pienessä palkissa sanelun aikana."
+  "Your words appear in a small bar while you dictate.": "Sanasi näkyvät pienessä palkissa sanelun aikana.",
+  "Delete audio after": "Poista ääni",
+  "Transcripts, notes and summaries stay.": "Litteroinnit, muistiinpanot ja yhteenvedot säilyvät.",
+  "Never": "Ei koskaan",
+  "1 week": "1 viikon jälkeen",
+  "30 days": "30 päivän jälkeen",
+  "90 days": "90 päivän jälkeen",
+  "1 year": "1 vuoden jälkeen"
 }

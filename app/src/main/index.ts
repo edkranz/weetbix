@@ -41,7 +41,7 @@ import { isFake, modelsFolder, userDataDir } from './paths'
 import { ensureDesktopEntry } from './linuxDesktopEntry'
 import { linkInArgs, linkRoute, registersLinks } from './meetingLink'
 import { logToFile } from './log'
-import { beginReminderOnboarding, meetingRemindersSetting, detectsMeetings, includesRecordingCredit, tellsSpeakersApart, loadSettings, localeOf, keepsRecording, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, migrateVisibility, visibilityOf, summaryLanguageSetting } from './settings'
+import { beginReminderOnboarding, recordingCleanupDays, meetingRemindersSetting, detectsMeetings, includesRecordingCredit, tellsSpeakersApart, loadSettings, localeOf, keepsRecording, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, migrateVisibility, visibilityOf, summaryLanguageSetting } from './settings'
 import { CALL_GONE_MS, callOnMic, micPids, useCallApps, watchEveryMs, type MicApp } from './detect'
 import { systemLocale } from './locale'
 import { onLanguage, setLanguage, t } from '../shared/i18n'
@@ -76,6 +76,7 @@ import { createPrompts } from './prompts'
 import { activeMeeting, bindMeetingApp, changeAttendee, getMeeting, initMeetings, onMeetingBound, onMeetingChange, onMeetingStart, onMeetingStop, onMeetingStopSaved, createFolderNote, publishMeetingChange, refreshEventSnapshots, linkEvent, unlinkEvent, prepareMeeting, startPreparedMeeting, resumeMeeting, pauseMeetingClock, renameMeeting, retryStopSave, setAttendees, startMeeting, stopMeeting, stopSavePending, withStopState } from './meeting'
 import { deleteMeeting } from './deleteMeeting'
 import { emptyTrash, moveToTrash, purgeTrash } from './trash'
+import { cleanUpRecordings } from './recordingCleanup'
 import { isId, text, rewriteNote } from './ipcArgs'
 import { hookMics } from './mics'
 import { activeCapture, audioHelperPath, hookCapture, joinParts, onCaptureStart, onRecordingEvent, prepareAppend, recordingFinished, recordingPaused, recordingSettled, rejoinInterrupted, setMicMuted, setRecordingPaused, settleRecording, tell, type WarnCode } from './capture'
@@ -848,8 +849,11 @@ app.whenReady().then(() => {
   const usedGranola = isFake() ? process.env.YOGURT_FAKE_GRANOLA === '1' : granolaUsed()
   // set once the voice model's download exists, further down
   let speakersApartChanged: (() => void) | undefined
+  // set once meetings can have their recordings deleted, further down
+  let recordingCleanupChanged: (() => void) | undefined
   const preferences = hookPreferences({
     speakersApartChanged: () => speakersApartChanged?.(),
+    recordingCleanupChanged: () => recordingCleanupChanged?.(),
     detectionChanged: on => detectionChanged(on),
     usedGranola,
     appIconChanged: value => appIconChanged(value),
@@ -1067,14 +1071,29 @@ app.whenReady().then(() => {
   })
   const folderSuggestions = createFolderSuggestions({ store, queue, model, changed: () => win?.webContents.send('folders:changed') })
   let resumingId: string | null = null
-  const removeRecording = (id: string, automatic = false) => deleteRecording(id, {
+  const removeRecording = (id: string, automatic = false, expired?: (endedAt: number | null) => boolean) => deleteRecording(id, {
     store, dirOf: id => join(userDataDir(), 'meetings', id),
     busy: id => resumingId === id || stopSavePending(id),
     // the voices are told apart from the recording: it stays until that is done
     settle: async id => { await rejoined; await recordingFinished(id); await transcriptFinished(id); await voices.settled(id) },
     removed: id => { for (const w of BrowserWindow.getAllWindows()) w.webContents.send('audio:deleted', id) },
     ...(automatic ? { keep: endedAt => keepsRecording(loadSettings(settingsFile), endedAt) } : {}),
+    ...(expired ? { expired } : {}),
   })
+  // Settings → Storage → Delete audio after: old meetings lose their audio (never their text) at launch, twice a day
+  // and when the choice changes; one sweep at a time
+  let cleaning: Promise<unknown> | null = null
+  const cleanUp = () => {
+    if (cleaning) return
+    cleaning = cleanUpRecordings({
+      store, days: () => recordingCleanupDays(loadSettings(settingsFile)),
+      hasAudio: id => hasRecordedAudio(join(userDataDir(), 'meetings', id)),
+      remove: (id, expired) => removeRecording(id, false, expired),
+    }).then(ids => { if (ids.length) console.info('APP deleted old recordings', ids.length) },
+      e => console.error('cleaning up old recordings failed', e)).finally(() => { cleaning = null })
+  }
+  recordingCleanupChanged = cleanUp
+  setTimeout(cleanUp, 60_000).unref(); setInterval(cleanUp, 12 * 60 * 60 * 1000).unref()
   // who is who by voice on the other side, once a meeting is finished: before its summary (voices/)
   // off unless turned on in Settings → Beta (a test asks for its stand-in with YOGURT_FAKE_VOICES)
   const speakersApart = () => tellsSpeakersApart(loadSettings(settingsFile)) || (isFake() && process.env.YOGURT_FAKE_VOICES === '1')

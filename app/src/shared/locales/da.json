@@ -1235,5 +1235,12 @@
   "Join {title}": "Deltag i {title}",
   "Join and record {title}": "Deltag i {title} og optag",
   "Show what you're saying": "Vis det, du siger",
-  "Your words appear in a small bar while you dictate.": "Dine ord vises i en lille bjælke, mens du dikterer."
+  "Your words appear in a small bar while you dictate.": "Dine ord vises i en lille bjælke, mens du dikterer.",
+  "Delete audio after": "Slet lyd efter",
+  "Transcripts, notes and summaries stay.": "Transskriptioner, noter og resuméer bevares.",
+  "Never": "Aldrig",
+  "1 week": "1 uge",
+  "30 days": "30 dage",
+  "90 days": "90 dage",
+  "1 year": "1 år"
 }

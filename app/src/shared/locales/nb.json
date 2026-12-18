@@ -1238,5 +1238,12 @@
   "Join {title}": "Bli med i {title}",
   "Join and record {title}": "Bli med i {title} og ta opp",
   "Show what you're saying": "Vis det du sier",
-  "Your words appear in a small bar while you dictate.": "Ordene dine vises i en liten linje mens du dikterer."
+  "Your words appear in a small bar while you dictate.": "Ordene dine vises i en liten linje mens du dikterer.",
+  "Delete audio after": "Slett lyd etter",
+  "Transcripts, notes and summaries stay.": "Transkripsjoner, notater og sammendrag beholdes.",
+  "Never": "Aldri",
+  "1 week": "1 uke",
+  "30 days": "30 dager",
+  "90 days": "90 dager",
+  "1 year": "1 år"
 }

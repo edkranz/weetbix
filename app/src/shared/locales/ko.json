@@ -1160,5 +1160,12 @@
   "Join {title}": "{title} 참여",
   "Join and record {title}": "{title} 참여 및 녹음",
   "Show what you're saying": "말하는 내용 표시",
-  "Your words appear in a small bar while you dictate.": "받아쓰기 중에 말한 내용이 작은 막대에 표시됩니다."
+  "Your words appear in a small bar while you dictate.": "받아쓰기 중에 말한 내용이 작은 막대에 표시됩니다.",
+  "Delete audio after": "오디오 삭제 시점",
+  "Transcripts, notes and summaries stay.": "전사본, 메모 및 요약은 유지됩니다.",
+  "Never": "안 함",
+  "1 week": "1주 후",
+  "30 days": "30일 후",
+  "90 days": "90일 후",
+  "1 year": "1년 후"
 }

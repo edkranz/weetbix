@@ -1241,5 +1241,12 @@
   "Join {title}": "Συμμετοχή στο {title}",
   "Join and record {title}": "Συμμετοχή στο {title} και εγγραφή",
   "Show what you're saying": "Εμφάνιση όσων λέτε",
-  "Your words appear in a small bar while you dictate.": "Τα λόγια σας εμφανίζονται σε μια μικρή γραμμή κατά την υπαγόρευση."
+  "Your words appear in a small bar while you dictate.": "Τα λόγια σας εμφανίζονται σε μια μικρή γραμμή κατά την υπαγόρευση.",
+  "Delete audio after": "Διαγραφή ήχου μετά από",
+  "Transcripts, notes and summaries stay.": "Οι απομαγνητοφωνήσεις, οι σημειώσεις και οι περιλήψεις παραμένουν.",
+  "Never": "Ποτέ",
+  "1 week": "1 εβδομάδα",
+  "30 days": "30 ημέρες",
+  "90 days": "90 ημέρες",
+  "1 year": "1 έτος"
 }

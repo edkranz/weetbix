@@ -2,7 +2,7 @@ import { appIconOf, isAppIcon, type AppIcon } from '../shared/appIcon'
 import { isRecordingIndicator, type RecordingIndicator } from '../shared/types'
 import { BrowserWindow, ipcMain, nativeTheme } from 'electron'
 import { BETA_FEATURES, betaOn, isBetaKey, type BetaKey } from '../shared/beta'
-import { meetingRemindersSetting, detectsMeetings, includesRecordingCredit, loadSettings, localeOf, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, visibilityOf, summaryLanguageSetting, transcriptionTimingSetting, summaryTimingSetting, tellsSpeakersApart } from './settings'
+import { meetingRemindersSetting, detectsMeetings, includesRecordingCredit, loadSettings, localeOf, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, visibilityOf, summaryLanguageSetting, transcriptionTimingSetting, summaryTimingSetting, tellsSpeakersApart, recordingCleanupDays, RECORDING_CLEANUP_DAYS } from './settings'
 import { systemLocale } from './locale'
 import { PERMISSION_KINDS, type PermissionKind, type Permissions } from './permissions'
 import { firstRunPlan, missing, nudge } from '../shared/onboarding'
@@ -37,6 +37,8 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
   betaChanged?(key: BetaKey, on: boolean): void
   /** Tell speakers apart was turned on or off */
   speakersApartChanged?(): void
+  /** the age after which old audio is deleted was changed: sweep now */
+  recordingCleanupChanged?(): void
   /** the spoken language changed: the meeting being recorded follows it where it can */
   onSpoken?: (v: Spoken) => void
   /** the permissions this computer has (supportedKinds in platform.ts); a Mac has them all */
@@ -100,7 +102,7 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
     // what the Mac says, so a change in System Settings shows here
     // locale: every window (main, card, widget) shows the interface language
     // language: the one picked ('' is the Mac's); locale: the one in use; systemLocale: the Mac's, for the picker
-    return { meetingReminders: meetingRemindersSetting(s), detectMeetingsAutomatically: detectsMeetings(s), theme: s.theme ?? 'system', appIcon: appIconOf(s.appIcon), openAtLogin: d.loginOn(s.openAtLogin), showInMenuBar: visible.showInMenuBar, showNextMeeting: s.showNextMeeting !== false, tellSpeakersApart: tellsSpeakersApart(s), hideWhenSharing: shareProtectionAvailable && s.hideWhenSharing === true, recordingIndicator: visible.recordingIndicator, notchAvailable: os === 'darwin' && !!d.notchAvailable?.(), appVisibility: visible.showInMenuBar ? (visible.showInDock ? 'both' : 'menu-bar') : visible.showInDock ? 'dock' : 'none', language: isLocale(s.language) ? s.language : '', locale: localeOf(s, systemLocale()), systemLocale: systemLocale(), myName: s.myName?.trim() || d.macName(), macName: d.macName(), stopWhenCallEnds: stopsWhenCallEnds(s), recordingReminder: recordingReminderOn(s), liveTranscript: transcriptionTimingSetting(s) === 'live', transcriptionTiming: transcriptionTimingSetting(s), summaryTiming: summaryTimingSetting(s), includeRecordingCredit: includesRecordingCredit(s), beta: Object.fromEntries(BETA_FEATURES.map((f) => [f.key, betaOn(s, f.key)])) as Record<BetaKey, boolean>, keepRecordings: s.keepRecordings !== false, jargon: cleanJargon(s.jargon), dictionary: dictionaryOf(s.jargon, s.heardAs), spoken: spokenSetting(s), summaryLanguage: summaryLanguageSetting(s) }
+    return { meetingReminders: meetingRemindersSetting(s), detectMeetingsAutomatically: detectsMeetings(s), theme: s.theme ?? 'system', appIcon: appIconOf(s.appIcon), openAtLogin: d.loginOn(s.openAtLogin), showInMenuBar: visible.showInMenuBar, showNextMeeting: s.showNextMeeting !== false, tellSpeakersApart: tellsSpeakersApart(s), hideWhenSharing: shareProtectionAvailable && s.hideWhenSharing === true, recordingIndicator: visible.recordingIndicator, notchAvailable: os === 'darwin' && !!d.notchAvailable?.(), appVisibility: visible.showInMenuBar ? (visible.showInDock ? 'both' : 'menu-bar') : visible.showInDock ? 'dock' : 'none', language: isLocale(s.language) ? s.language : '', locale: localeOf(s, systemLocale()), systemLocale: systemLocale(), myName: s.myName?.trim() || d.macName(), macName: d.macName(), stopWhenCallEnds: stopsWhenCallEnds(s), recordingReminder: recordingReminderOn(s), liveTranscript: transcriptionTimingSetting(s) === 'live', transcriptionTiming: transcriptionTimingSetting(s), summaryTiming: summaryTimingSetting(s), includeRecordingCredit: includesRecordingCredit(s), beta: Object.fromEntries(BETA_FEATURES.map((f) => [f.key, betaOn(s, f.key)])) as Record<BetaKey, boolean>, keepRecordings: s.keepRecordings !== false, recordingCleanupDays: recordingCleanupDays(s), jargon: cleanJargon(s.jargon), dictionary: dictionaryOf(s.jargon, s.heardAs), spoken: spokenSetting(s), summaryLanguage: summaryLanguageSetting(s) }
   }
   ipcMain.handle('settings:get', read)
   let reminderChange = 0
@@ -199,6 +201,11 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
     const s = loadSettings(d.file)
     updateSettings(d.file, { keepRecordings: on ? undefined : false,
       recordingsOffAt: on ? undefined : s.keepRecordings === false && s.recordingsOffAt != null ? s.recordingsOffAt : Date.now() })
+  })
+  ipcMain.handle('settings:recording-cleanup', (_e, days: unknown) => {
+    if (typeof days !== 'number' || !(RECORDING_CLEANUP_DAYS as readonly number[]).includes(days)) return
+    updateSettings(d.file, { deleteRecordingsAfterDays: days || undefined })
+    d.recordingCleanupChanged?.()
   })
   // the whole list each time, cleaned the same way the page cleans it; what was kept comes back
   const setJargon = (v: unknown): string[] => {

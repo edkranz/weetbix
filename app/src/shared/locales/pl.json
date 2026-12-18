@@ -1298,5 +1298,12 @@
   "Join {title}": "Dołącz do {title}",
   "Join and record {title}": "Dołącz do {title} i nagrywaj",
   "Show what you're saying": "Pokazuj, co mówisz",
-  "Your words appear in a small bar while you dictate.": "Podczas dyktowania Twoje słowa pojawiają się na małym pasku."
+  "Your words appear in a small bar while you dictate.": "Podczas dyktowania Twoje słowa pojawiają się na małym pasku.",
+  "Delete audio after": "Usuń dźwięk po",
+  "Transcripts, notes and summaries stay.": "Transkrypcje, notatki i podsumowania pozostają.",
+  "Never": "Nigdy",
+  "1 week": "1 tygodniu",
+  "30 days": "30 dniach",
+  "90 days": "90 dniach",
+  "1 year": "1 roku"
 }

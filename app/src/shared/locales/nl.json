@@ -1238,5 +1238,12 @@
   "Join {title}": "Deelnemen aan {title}",
   "Join and record {title}": "Deelnemen aan {title} en opnemen",
   "Show what you're saying": "Tonen wat je zegt",
-  "Your words appear in a small bar while you dictate.": "Je woorden verschijnen in een kleine balk terwijl je dicteert."
+  "Your words appear in a small bar while you dictate.": "Je woorden verschijnen in een kleine balk terwijl je dicteert.",
+  "Delete audio after": "Audio verwijderen na",
+  "Transcripts, notes and summaries stay.": "Transcripties, notities en samenvattingen blijven bewaard.",
+  "Never": "Nooit",
+  "1 week": "1 week",
+  "30 days": "30 dagen",
+  "90 days": "90 dagen",
+  "1 year": "1 jaar"
 }

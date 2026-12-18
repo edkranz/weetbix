@@ -466,6 +466,16 @@ export function Settings({ revision = 0, indexing = false, focus }: { revision?:
               await window.yogurt.settings.setKeepRecordings(on)
               setPrefs(p => p && { ...p, keepRecordings: on })
             }} />
+            <div className="settings-row" data-testid="recording-cleanup-setting">
+              <div className="settings-row-copy">
+                <SettingsLabel htmlFor="settings-recording-cleanup" className="settings-label">{t('Delete audio after')}</SettingsLabel>
+                <SettingsInfo id="recording-cleanup-description">{t('Transcripts, notes and summaries stay.')}</SettingsInfo>
+              </div>
+              <SettingsSelect id="settings-recording-cleanup" data-testid="settings-recording-cleanup" aria-describedby="recording-cleanup-description" value={String(prefs?.recordingCleanupDays ?? 0)} disabled={!prefs || general.busy('recording-cleanup-retry')} onValueChange={next => {
+                  const days = Number(next)
+                  void general.save(async () => { await window.yogurt.settings.setRecordingCleanup(days); setPrefs(p => p && { ...p, recordingCleanupDays: days }) }, 'recording-cleanup-retry')
+                }} items={[{ value: '0', label: t('Never') }, { value: '7', label: t('1 week') }, { value: '30', label: t('30 days') }, { value: '90', label: t('90 days') }, { value: '365', label: t('1 year') }]} />
+            </div>
           </LoadingContent></div>
           <div className="settings-group">
             {(!detail || indexing) && <AutoExport summary />}

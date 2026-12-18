@@ -1288,5 +1288,12 @@
   "Join {title}": "Приєднатися до {title}",
   "Join and record {title}": "Приєднатися до {title} і записати",
   "Show what you're saying": "Показувати, що ви говорите",
-  "Your words appear in a small bar while you dictate.": "Під час диктування ваші слова з’являються на невеликій панелі."
+  "Your words appear in a small bar while you dictate.": "Під час диктування ваші слова з’являються на невеликій панелі.",
+  "Delete audio after": "Видаляти аудіо через",
+  "Transcripts, notes and summaries stay.": "Транскрипти, нотатки й підсумки залишаються.",
+  "Never": "Ніколи",
+  "1 week": "1 тиждень",
+  "30 days": "30 днів",
+  "90 days": "90 днів",
+  "1 year": "1 рік"
 }

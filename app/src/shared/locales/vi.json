@@ -1160,5 +1160,12 @@
   "Join {title}": "Tham gia {title}",
   "Join and record {title}": "Tham gia {title} và ghi âm",
   "Show what you're saying": "Hiển thị nội dung bạn đang nói",
-  "Your words appear in a small bar while you dictate.": "Lời bạn nói xuất hiện trong một thanh nhỏ khi đọc chính tả."
+  "Your words appear in a small bar while you dictate.": "Lời bạn nói xuất hiện trong một thanh nhỏ khi đọc chính tả.",
+  "Delete audio after": "Xóa âm thanh sau",
+  "Transcripts, notes and summaries stay.": "Bản chép lời, ghi chú và bản tóm tắt vẫn được giữ.",
+  "Never": "Không bao giờ",
+  "1 week": "1 tuần",
+  "30 days": "30 ngày",
+  "90 days": "90 ngày",
+  "1 year": "1 năm"
 }

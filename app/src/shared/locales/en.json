@@ -710,5 +710,12 @@
   "Upcoming in {time}": "Upcoming in {time}",
   "Join {provider} meeting": "Join {provider} meeting",
   "Join {title}": "Join {title}",
-  "Join and record {title}": "Join and record {title}"
+  "Join and record {title}": "Join and record {title}",
+  "Delete audio after": "Delete audio after",
+  "Transcripts, notes and summaries stay.": "Transcripts, notes and summaries stay.",
+  "Never": "Never",
+  "1 week": "1 week",
+  "30 days": "30 days",
+  "90 days": "90 days",
+  "1 year": "1 year"
 }

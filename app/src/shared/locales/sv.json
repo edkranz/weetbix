@@ -1238,5 +1238,12 @@
   "Join {title}": "Anslut till {title}",
   "Join and record {title}": "Anslut till {title} och spela in",
   "Show what you're saying": "Visa det du säger",
-  "Your words appear in a small bar while you dictate.": "Dina ord visas i ett litet fält medan du dikterar."
+  "Your words appear in a small bar while you dictate.": "Dina ord visas i ett litet fält medan du dikterar.",
+  "Delete audio after": "Radera ljud efter",
+  "Transcripts, notes and summaries stay.": "Transkriptioner, anteckningar och sammanfattningar finns kvar.",
+  "Never": "Aldrig",
+  "1 week": "1 vecka",
+  "30 days": "30 dagar",
+  "90 days": "90 dagar",
+  "1 year": "1 år"
 }

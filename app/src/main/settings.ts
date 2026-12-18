@@ -80,6 +80,8 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   keepRecordings?: boolean
   /** Only meetings ending after this opt-out may lose their audio automatically. */
   recordingsOffAt?: number
+  /** a recording's audio is deleted this many days after its meeting ended (its transcript and notes stay); kept for good when left out */
+  deleteRecordingsAfterDays?: number
   /** the mic to record with (its Core Audio UID); Auto, the Mac's own input, when left out or not plugged in */
   mic?: string
   micShortcut?: string
@@ -140,6 +142,12 @@ export const recordingReminderOn = (s: Settings): boolean => s.recordingReminder
 /** Old recordings stay, even if their summaries are saved or rewritten after opting out. */
 export const keepsRecording = (s: Settings, endedAt: number | null): boolean =>
   s.keepRecordings !== false || typeof s.recordingsOffAt !== 'number' || !Number.isFinite(s.recordingsOffAt) || endedAt == null || endedAt <= s.recordingsOffAt
+
+/** The choices Settings → Storage offers for deleting old audio; 0 is Never. */
+export const RECORDING_CLEANUP_DAYS = [0, 7, 30, 90, 365] as const
+/** Days after which a recording's audio goes; 0 keeps it. Only a value the screen offers counts. */
+export const recordingCleanupDays = (s: Settings): number =>
+  (RECORDING_CLEANUP_DAYS as readonly number[]).includes(s.deleteRecordingsAfterDays ?? 0) ? s.deleteRecordingsAfterDays ?? 0 : 0
 
 export const autoUpdateOn = (s: Settings): boolean => s.autoUpdate !== false
 

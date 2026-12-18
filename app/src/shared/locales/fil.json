@@ -1217,5 +1217,12 @@
   "Join {title}": "Sumali sa {title}",
   "Join and record {title}": "Sumali sa {title} at mag-record",
   "Show what you're saying": "Ipakita ang sinasabi mo",
-  "Your words appear in a small bar while you dictate.": "Lumalabas ang mga salita mo sa maliit na bar habang nagdidikta ka."
+  "Your words appear in a small bar while you dictate.": "Lumalabas ang mga salita mo sa maliit na bar habang nagdidikta ka.",
+  "Delete audio after": "Burahin ang audio pagkalipas ng",
+  "Transcripts, notes and summaries stay.": "Mananatili ang mga transcript, tala at buod.",
+  "Never": "Hindi kailanman",
+  "1 week": "1 linggo",
+  "30 days": "30 araw",
+  "90 days": "90 araw",
+  "1 year": "1 taon"
 }

@@ -170,3 +170,23 @@ test('manual deletion with retention off confirms without offering Settings', as
     expect((await page.evaluate(() => window.yogurt.settings.get())).keepRecordings).toBe(false)
   } finally { await app.close() }
 })
+
+test('the age after which old audio is deleted is chosen in Storage and saved', async () => {
+  const { app, page, userData } = await launch()
+  try {
+    await openFromCorner(page, 'settings-open', 'storage')
+    const row = page.getByTestId('recording-cleanup-setting')
+    await expect(row).toContainText('Delete audio after')
+    const select = page.getByTestId('settings-recording-cleanup')
+    await expect(select).toContainText('Never')
+    await select.click()
+    await page.getByRole('option', { name: '30 days' }).click()
+    await expect(select).toContainText('30 days')
+    await expect.poll(() => JSON.parse(readFileSync(join(userData, 'settings.json'), 'utf8')).deleteRecordingsAfterDays).toBe(30)
+    expect((await page.evaluate(() => window.yogurt.settings.get())).recordingCleanupDays).toBe(30)
+    await page.screenshot({ path: join(tmpdir(), 'yogurt-recording-cleanup.png') })
+    await select.click()
+    await page.getByRole('option', { name: 'Never' }).click()
+    await expect.poll(() => JSON.parse(readFileSync(join(userData, 'settings.json'), 'utf8')).deleteRecordingsAfterDays).toBeUndefined()
+  } finally { await app.close() }
+})

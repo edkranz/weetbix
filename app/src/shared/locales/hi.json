@@ -1211,5 +1211,12 @@
   "Join {title}": "{title} में शामिल हों",
   "Join and record {title}": "{title} में शामिल हों और रिकॉर्ड करें",
   "Show what you're saying": "आप जो बोल रहे हैं वह दिखाएँ",
-  "Your words appear in a small bar while you dictate.": "डिक्टेशन के दौरान आपके शब्द एक छोटी पट्टी में दिखते हैं।"
+  "Your words appear in a small bar while you dictate.": "डिक्टेशन के दौरान आपके शब्द एक छोटी पट्टी में दिखते हैं।",
+  "Delete audio after": "ऑडियो हटाएँ",
+  "Transcripts, notes and summaries stay.": "ट्रांसक्रिप्ट, नोट्स और सारांश बने रहते हैं।",
+  "Never": "कभी नहीं",
+  "1 week": "1 सप्ताह बाद",
+  "30 days": "30 दिन बाद",
+  "90 days": "90 दिन बाद",
+  "1 year": "1 वर्ष बाद"
 }

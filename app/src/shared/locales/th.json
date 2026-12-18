@@ -1160,5 +1160,12 @@
   "Join {title}": "เข้าร่วม {title}",
   "Join and record {title}": "เข้าร่วม {title} และบันทึก",
   "Show what you're saying": "แสดงสิ่งที่คุณพูด",
-  "Your words appear in a small bar while you dictate.": "คำพูดของคุณจะปรากฏในแถบเล็ก ๆ ขณะป้อนตามคำบอก"
+  "Your words appear in a small bar while you dictate.": "คำพูดของคุณจะปรากฏในแถบเล็ก ๆ ขณะป้อนตามคำบอก",
+  "Delete audio after": "ลบเสียงหลังจาก",
+  "Transcripts, notes and summaries stay.": "ข้อความถอดเสียง บันทึก และสรุปจะยังอยู่",
+  "Never": "ไม่ลบ",
+  "1 week": "1 สัปดาห์",
+  "30 days": "30 วัน",
+  "90 days": "90 วัน",
+  "1 year": "1 ปี"
 }

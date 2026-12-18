@@ -1293,5 +1293,12 @@
   "Join {title}": "Připojit se k {title}",
   "Join and record {title}": "Připojit se k {title} a nahrávat",
   "Show what you're saying": "Zobrazovat, co říkáte",
-  "Your words appear in a small bar while you dictate.": "Při diktování se vaše slova zobrazují v malém pruhu."
+  "Your words appear in a small bar while you dictate.": "Při diktování se vaše slova zobrazují v malém pruhu.",
+  "Delete audio after": "Smazat zvuk po",
+  "Transcripts, notes and summaries stay.": "Přepisy, poznámky a shrnutí zůstanou.",
+  "Never": "Nikdy",
+  "1 week": "1 týdnu",
+  "30 days": "30 dnech",
+  "90 days": "90 dnech",
+  "1 year": "1 roce"
 }

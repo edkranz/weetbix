@@ -1190,5 +1190,12 @@
   "Join {title}": "{title} toplantısına katıl",
   "Join and record {title}": "{title} toplantısına katıl ve kaydet",
   "Show what you're saying": "Söylediklerinizi göster",
-  "Your words appear in a small bar while you dictate.": "Dikte sırasında sözleriniz küçük bir çubukta görünür."
+  "Your words appear in a small bar while you dictate.": "Dikte sırasında sözleriniz küçük bir çubukta görünür.",
+  "Delete audio after": "Sesi şu süre sonra sil",
+  "Transcripts, notes and summaries stay.": "Dökümler, notlar ve özetler kalır.",
+  "Never": "Asla",
+  "1 week": "1 hafta",
+  "30 days": "30 gün",
+  "90 days": "90 gün",
+  "1 year": "1 yıl"
 }

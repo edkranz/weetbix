@@ -1286,5 +1286,12 @@
   "Join {title}": "Присоединиться к {title}",
   "Join and record {title}": "Присоединиться к {title} и записать",
   "Show what you're saying": "Показывать, что вы говорите",
-  "Your words appear in a small bar while you dictate.": "Во время диктовки ваши слова появляются на небольшой панели."
+  "Your words appear in a small bar while you dictate.": "Во время диктовки ваши слова появляются на небольшой панели.",
+  "Delete audio after": "Удалять аудио через",
+  "Transcripts, notes and summaries stay.": "Расшифровки, заметки и сводки сохраняются.",
+  "Never": "Никогда",
+  "1 week": "1 неделю",
+  "30 days": "30 дней",
+  "90 days": "90 дней",
+  "1 year": "1 год"
 }

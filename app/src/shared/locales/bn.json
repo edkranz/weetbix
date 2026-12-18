@@ -1196,5 +1196,12 @@
   "Join {title}": "{title}-এ যোগ দিন",
   "Join and record {title}": "{title}-এ যোগ দিন ও রেকর্ড করুন",
   "Show what you're saying": "আপনি যা বলছেন তা দেখান",
-  "Your words appear in a small bar while you dictate.": "ডিকটেশনের সময় আপনার কথা একটি ছোট বারে দেখা যায়।"
+  "Your words appear in a small bar while you dictate.": "ডিকটেশনের সময় আপনার কথা একটি ছোট বারে দেখা যায়।",
+  "Delete audio after": "অডিও মুছুন",
+  "Transcripts, notes and summaries stay.": "ট্রান্সক্রিপ্ট, নোট ও সারাংশ থেকে যায়।",
+  "Never": "কখনও না",
+  "1 week": "১ সপ্তাহ পরে",
+  "30 days": "৩০ দিন পরে",
+  "90 days": "৯০ দিন পরে",
+  "1 year": "১ বছর পরে"
 }

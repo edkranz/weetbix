@@ -1190,5 +1190,12 @@
   "Join {title}": "Csatlakozás a(z) {title} megbeszéléshez",
   "Join and record {title}": "Csatlakozás a(z) {title} megbeszéléshez és felvétel",
   "Show what you're saying": "Mutassa, amit mondasz",
-  "Your words appear in a small bar while you dictate.": "Diktálás közben a szavaid egy kis sávban jelennek meg."
+  "Your words appear in a small bar while you dictate.": "Diktálás közben a szavaid egy kis sávban jelennek meg.",
+  "Delete audio after": "Hang törlése",
+  "Transcripts, notes and summaries stay.": "Az átiratok, jegyzetek és összefoglalók megmaradnak.",
+  "Never": "Soha",
+  "1 week": "1 hét után",
+  "30 days": "30 nap után",
+  "90 days": "90 nap után",
+  "1 year": "1 év után"
 }

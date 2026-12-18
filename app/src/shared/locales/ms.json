@@ -1160,5 +1160,12 @@
   "Join {title}": "Sertai {title}",
   "Join and record {title}": "Sertai {title} dan rakam",
   "Show what you're saying": "Tunjukkan apa yang anda katakan",
-  "Your words appear in a small bar while you dictate.": "Kata-kata anda dipaparkan dalam bar kecil semasa imlak."
+  "Your words appear in a small bar while you dictate.": "Kata-kata anda dipaparkan dalam bar kecil semasa imlak.",
+  "Delete audio after": "Padam audio selepas",
+  "Transcripts, notes and summaries stay.": "Transkrip, nota dan ringkasan kekal.",
+  "Never": "Tidak sekali-kali",
+  "1 week": "1 minggu",
+  "30 days": "30 hari",
+  "90 days": "90 hari",
+  "1 year": "1 tahun"
 }

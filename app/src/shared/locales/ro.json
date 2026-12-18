@@ -1264,5 +1264,12 @@
   "Join {title}": "Participă la {title}",
   "Join and record {title}": "Participă la {title} și înregistrează",
   "Show what you're saying": "Arată ce spui",
-  "Your words appear in a small bar while you dictate.": "Cuvintele tale apar într-o bară mică în timp ce dictezi."
+  "Your words appear in a small bar while you dictate.": "Cuvintele tale apar într-o bară mică în timp ce dictezi.",
+  "Delete audio after": "Șterge sunetul după",
+  "Transcripts, notes and summaries stay.": "Transcrierile, notițele și rezumatele rămân.",
+  "Never": "Niciodată",
+  "1 week": "1 săptămână",
+  "30 days": "30 de zile",
+  "90 days": "90 de zile",
+  "1 year": "1 an"
 }
